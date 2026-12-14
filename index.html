@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>رسالة حب لك</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-top: #fff5f7;
+      --bg-bottom: #fde4ec;
+      --rose: #e11d48;
+      --rose-dark: #be123c;
+      --rose-soft: #ffe4e6;
+      --paper: #fffdf9;
+      --ink: #2b1920;
+      --muted: #7c5864;
+      --env-back: #f3b5c6;
+      --env-front: #fbcfe8;
+      --env-flap: #f9a8d4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100dvh;
+      font-family: 'Tajawal', sans-serif;
+      background: radial-gradient(circle at top, var(--bg-top), var(--bg-bottom));
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px 48px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .hearts-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .floating-heart {
+      position: absolute;
+      bottom: -40px;
+      color: rgba(225, 29, 72, 0.18);
+      animation: floatUp linear infinite;
+      user-select: none;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg) scale(0.85);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.9;
+      }
+      85% {
+        opacity: 0.7;
+      }
+      100% {
+        transform: translateY(-110vh) translateX(24px) rotate(18deg) scale(1.15);
+        opacity: 0;
+      }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .hint {
+      font-size: 0.95rem;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(8px);
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(225, 29, 72, 0.15);
+      text-align: center;
+      transition: opacity 0.3s ease;
+    }
+
+    .envelope-wrapper {
+      width: 100%;
+      max-width: 360px;
+      cursor: pointer;
+      perspective: 1200px;
+      user-select: none;
+    }
+
+    .envelope {
+      position: relative;
+      width: 100%;
+      height: 230px;
+      background: linear-gradient(160deg, #f9c5d5, var(--env-back));
+      border-radius: 16px;
+      box-shadow: 0 20px 45px rgba(190, 18, 60, 0.18);
+      transition: transform 0.35s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .envelope-wrapper:hover .envelope {
+      transform: translateY(-4px);
+    }
+
+    .flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 125px;
+      background: linear-gradient(180deg, #fbcfe8, var(--env-flap));
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 3;
+      border-top-left-radius: 16px;
+      border-top-right-radius: 16px;
+    }
+
+    .envelope.open .flap {
+      transform: rotateX(175deg);
+      z-index: 1;
+    }
+
+    .pocket {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #ffd6e5, #f7b2c8);
+      clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+      border-radius: 16px;
+      z-index: 2;
+    }
+
+    .seal {
+      position: relative;
+      z-index: 4;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--rose), var(--rose-dark));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
+      box-shadow: 0 8px 20px rgba(190, 18, 60, 0.35);
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      margin-top: 22px;
+    }
+
+    .envelope.open .seal {
+      opacity: 0;
+      transform: scale(0.4);
+      pointer-events: none;
+    }
+
+    .letter-card {
+      width: 100%;
+      background: var(--paper);
+      border-radius: 22px;
+      padding: 28px 24px;
+      box-shadow: 0 22px 50px rgba(136, 19, 55, 0.14);
+      border: 1px solid rgba(225, 29, 72, 0.14);
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      animation: revealLetter 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .letter-card.visible {
+      display: flex;
+    }
+
+    @keyframes revealLetter {
+      from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .recipient {
+      font-family: 'Amiri', serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--rose-dark);
+    }
+
+    .message-body {
+      font-family: 'Amiri', serif;
+      font-size: 1.28rem;
+      line-height: 1.95;
+      color: var(--ink);
+      white-space: pre-line;
+    }
+
+    .signature {
+      font-family: 'Amiri', serif;
+      font-size: 1.2rem;
+      font-style: italic;
+      color: var(--muted);
+      text-align: left;
+      margin-top: 6px;
+    }
+
+    .actions {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    button {
+      font-family: 'Tajawal', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 18px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease, opacity 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--rose), var(--rose-dark));
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(225, 29, 72, 0.25);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--rose-dark);
+      border: 1px solid rgba(225, 29, 72, 0.25);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(43, 25, 32, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 20;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      background: #fff;
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 90dvh;
+      overflow-y: auto;
+    }
+
+    .modal h3 {
+      font-size: 1.15rem;
+      color: var(--rose-dark);
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    input, textarea {
+      font-family: 'Tajawal', sans-serif;
+      font-size: 0.95rem;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #e5c6d0;
+      background: #fffdfd;
+      color: var(--ink);
+      width: 100%;
+    }
+
+    textarea {
+      min-height: 115px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .link-box {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .link-box input {
+      font-size: 0.82rem;
+      background: #fff5f7;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--rose-dark);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(190, 18, 60, 0.35);
+      transition: transform 0.3s ease;
+      z-index: 30;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .create-own-link {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-decoration: underline;
+      cursor: pointer;
+      background: none;
+      padding: 4px 8px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="hearts-bg" id="heartsBg"></div>
+
+  <main class="container">
+    <p class="hint" id="hintText">اضغط على الظرف لفتح الرسالة</p>
+
+    <div class="envelope-wrapper" id="envelopeWrapper" role="button" tabindex="0" aria-label="فتح رسالة الحب">
+      <div class="envelope" id="envelope">
+        <div class="flap"></div>
+        <div class="pocket"></div>
+        <div class="seal">❤</div>
+      </div>
+    </div>
+
+    <article class="letter-card" id="letterCard">
+      <div class="recipient" id="viewRecipient">إلى أغلى إنسان</div>
+      <div class="message-body" id="viewMessage">وجودك في حياتي يجعل كل يوم أجمل وأهدأ. أردت فقط أن أذكّرك أنك في قلبي دائماً، وأن ابتسامتك تكفي لتبديل أي تعب إلى طمأنينة.</div>
+      <div class="signature" id="viewSignature">بكل حب</div>
+    </article>
+
+    <div class="actions" id="creatorActions">
+      <button type="button" class="btn-primary" id="openCustomizeBtn">تخصيص الرسالة</button>
+      <button type="button" class="btn-secondary" id="quickCopyBtn">نسخ رابط الرسالة</button>
+    </div>
+
+    <button type="button" class="create-own-link" id="recipientCreateBtn" style="display: none;">
+      أنشئ رسالتك الخاصة
+    </button>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="modal">
+      <h3>تخصيص رسالة الحب وتوليد الرابط</h3>
+
+      <label>
+        إلى مَن الرسالة؟
+        <input type="text" id="inputRecipient" maxlength="80" />
+      </label>
+
+      <label>
+        نص الرسالة
+        <textarea id="inputMessage" maxlength="1500"></textarea>
+      </label>
+
+      <label>
+        التوقيع
+        <input type="text" id="inputSignature" maxlength="80" />
+      </label>
+
+      <label>
+        الرابط المباشر للرسالة
+        <div class="link-box">
+          <input type="text" id="generatedLinkInput" readonly />
+          <button type="button" class="btn-secondary" id="modalCopyBtn">نسخ</button>
+        </div>
+      </label>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" id="saveAndPreviewBtn">حفظ وعرض الرسالة</button>
+        <button type="button" class="btn-secondary" id="closeModalBtn">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">تم نسخ الرابط</div>
+
+  <script>
+    const DEFAULT_DATA = {
+      to: 'إلى أغلى إنسان',
+      msg: 'وجودك في حياتي يجعل كل يوم أجمل وأهدأ. أردت فقط أن أذكّرك أنك في قلبي دائماً، وأن ابتسامتك تكفي لتبديل أي تعب إلى طمأنينة.',
+      by: 'بكل حب'
+    };
+
+    let currentData = { ...DEFAULT_DATA };
+    let isOpened = false;
+
+    const envelope = document.getElementById('envelope');
+    const envelopeWrapper = document.getElementById('envelopeWrapper');
+    const letterCard = document.getElementById('letterCard');
+    const hintText = document.getElementById('hintText');
+    const viewRecipient = document.getElementById('viewRecipient');
+    const viewMessage = document.getElementById('viewMessage');
+    const viewSignature = document.getElementById('viewSignature');
+    const creatorActions = document.getElementById('creatorActions');
+    const recipientCreateBtn = document.getElementById('recipientCreateBtn');
+
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const inputRecipient = document.getElementById('inputRecipient');
+    const inputMessage = document.getElementById('inputMessage');
+    const inputSignature = document.getElementById('inputSignature');
+    const generatedLinkInput = document.getElementById('generatedLinkInput');
+    const toast = document.getElementById('toast');
+
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function encodePayload(obj) {
+      const jsonStr = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(jsonStr);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodePayload(token) {
+      try {
+        let base64 = token.replace(/-/g, '+').replace(/_/g, '/');
+        while (base64.length % 4) base64 += '=';
+        const binary = atob(base64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        const jsonStr = new TextDecoder().decode(bytes);
+        const parsed = JSON.parse(jsonStr);
+        return {
+          to: typeof parsed.to === 'string' && parsed.to.trim() ? parsed.to.trim() : DEFAULT_DATA.to,
+          msg: typeof parsed.msg === 'string' && parsed.msg.trim() ? parsed.msg.trim() : DEFAULT_DATA.msg,
+          by: typeof parsed.by === 'string' && parsed.by.trim() ? parsed.by.trim() : DEFAULT_DATA.by
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function buildShareUrl(dataObj) {
+      const encoded = encodePayload(dataObj);
+      const base = `${window.location.origin}${window.location.pathname}`;
+      return `${base}#msg=${encoded}`;
+    }
+
+    function renderLetter(dataObj) {
+      viewRecipient.textContent = dataObj.to;
+      viewMessage.textContent = dataObj.msg;
+      viewSignature.textContent = dataObj.by;
+    }
+
+    function openEnvelope() {
+      if (isOpened) return;
+      isOpened = true;
+      envelope.classList.add('open');
+      hintText.style.opacity = '0';
+      setTimeout(() => {
+        hintText.style.display = 'none';
+        letterCard.classList.add('visible');
+      }, 360);
+    }
+
+    function updateModalLinkPreview() {
+      const draft = {
+        to: inputRecipient.value.trim() || DEFAULT_DATA.to,
+        msg: inputMessage.value.trim() || DEFAULT_DATA.msg,
+        by: inputSignature.value.trim() || DEFAULT_DATA.by
+      };
+      generatedLinkInput.value = buildShareUrl(draft);
+    }
+
+    function openModal() {
+      inputRecipient.value = currentData.to;
+      inputMessage.value = currentData.msg;
+      inputSignature.value = currentData.by;
+      updateModalLinkPreview();
+      modalBackdrop.classList.add('open');
+      modalBackdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove('open');
+      modalBackdrop.setAttribute('aria-hidden', 'true');
+    }
+
+    async function copyText(text) {
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('تم نسخ الرابط بنجاح');
+      } catch (e) {
+        generatedLinkInput.focus();
+        generatedLinkInput.select();
+        document.execCommand('copy');
+        showToast('تم نسخ الرابط');
+      }
+    }
+
+    function spawnHearts() {
+      const bg = document.getElementById('heartsBg');
+      const count = 14;
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'floating-heart';
+        el.textContent = i % 2 === 0 ? '❤' : '♥';
+        el.style.left = `${Math.random() * 100}%`;
+        el.style.fontSize = `${14 + Math.random() * 16}px`;
+        el.style.animationDuration = `${8 + Math.random() * 8}s`;
+        el.style.animationDelay = `${Math.random() * 6}s`;
+        bg.appendChild(el);
+      }
+    }
+
+    function initFromHash() {
+      const hash = window.location.hash || '';
+      const match = hash.match(/#msg=([A-Za-z0-9\-_]+)/);
+      if (match && match[1]) {
+        const decoded = decodePayload(match[1]);
+        if (decoded) {
+          currentData = decoded;
+          renderLetter(currentData);
+          creatorActions.style.display = 'none';
+          recipientCreateBtn.style.display = 'inline-block';
+          return;
+        }
+      }
+      renderLetter(currentData);
+    }
+
+    envelopeWrapper.addEventListener('click', openEnvelope);
+    envelopeWrapper.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openEnvelope();
+      }
+    });
+
+    document.getElementById('openCustomizeBtn').addEventListener('click', openModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    modalBackdrop.addEventListener('click', (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+
+    [inputRecipient, inputMessage, inputSignature].forEach((el) => {
+      el.addEventListener('input', updateModalLinkPreview);
+    });
+
+    document.getElementById('saveAndPreviewBtn').addEventListener('click', () => {
+      currentData = {
+        to: inputRecipient.value.trim() || DEFAULT_DATA.to,
+        msg: inputMessage.value.trim() || DEFAULT_DATA.msg,
+        by: inputSignature.value.trim() || DEFAULT_DATA.by
+      };
+      renderLetter(currentData);
+      const url = buildShareUrl(currentData);
+      generatedLinkInput.value = url;
+      history.replaceState(null, '', `#msg=${encodePayload(currentData)}`);
+      closeModal();
+      openEnvelope();
+      showToast('تم حفظ الرسالة وتحديث الرابط');
+    });
+
+    document.getElementById('modalCopyBtn').addEventListener('click', () => {
+      updateModalLinkPreview();
+      copyText(generatedLinkInput.value);
+    });
+
+    document.getElementById('quickCopyBtn').addEventListener('click', () => {
+      copyText(buildShareUrl(currentData));
+    });
+
+    recipientCreateBtn.addEventListener('click', () => {
+      creatorActions.style.display = 'flex';
+      recipientCreateBtn.style.display = 'none';
+      openModal();
+    });
+
+    spawnHearts();
+    initFromHash();
+  </script>
+</body>
+</html>
